@@ -1,0 +1,36 @@
+package com.romero.cedicard.presentation.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.romero.cedicard.presentation.screen.carnet.CarnetScreen
+import com.romero.cedicard.presentation.screen.login.LoginScreen
+import com.romero.cedicard.presentation.screen.recepcion.RecepcionScreen
+import com.romero.cedicard.presentation.screen.veterinario.VeterinarioScreen
+
+@Composable
+fun AppNavigation(
+    navController: NavHostController,
+    modifier: Modifier = Modifier
+) {
+    NavHost(
+        navController = navController,
+        startDestination = RutasNav.LOGIN,
+        modifier = modifier
+    ) {
+        composable(RutasNav.LOGIN) {
+            LoginScreen(
+                onIngresar = { destino ->
+                    navController.navigate(destino) {
+                        popUpTo(RutasNav.LOGIN) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(RutasNav.RECEPCION) { RecepcionScreen() }
+        composable(RutasNav.VETERINARIO) { VeterinarioScreen() }
+        composable(RutasNav.CARNET) { CarnetScreen() }
+    }
+}
