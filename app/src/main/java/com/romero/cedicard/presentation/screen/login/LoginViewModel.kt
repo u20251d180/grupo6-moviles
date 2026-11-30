@@ -2,6 +2,7 @@ package com.romero.cedicard.presentation.screen.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.romero.cedicard.data.session.SesionManager
 import com.romero.cedicard.domain.model.CredencialesInvalidasException
 import com.romero.cedicard.domain.model.Dueno
 import com.romero.cedicard.domain.usecase.LoginUseCase
@@ -15,7 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val loginUseCase: LoginUseCase
+    private val loginUseCase: LoginUseCase,
+    private val sesion: SesionManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -43,6 +45,7 @@ class LoginViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, error = false, mensajeError = null) }
             loginUseCase(estado.usuario, estado.clave)
                 .onSuccess { dueno ->
+                    sesion.iniciar(dueno)
                     _uiState.update { it.copy(isLoading = false) }
                     onExito(dueno)
                 }

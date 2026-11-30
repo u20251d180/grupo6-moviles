@@ -2,6 +2,7 @@ package com.romero.cedicard.presentation.screen.carnet
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.romero.cedicard.data.session.SesionManager
 import com.romero.cedicard.domain.usecase.GetMascotasUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,7 +14,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CarnetViewModel @Inject constructor(
-    private val getMascotasUseCase: GetMascotasUseCase
+    private val getMascotasUseCase: GetMascotasUseCase,
+    private val sesion: SesionManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CarnetUiState())
@@ -26,7 +28,8 @@ class CarnetViewModel @Inject constructor(
     fun cargarMascotas() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
-            getMascotasUseCase()
+            // Con sesión de dueño solo se piden sus mascotas; sin sesión (acceso de demostración) se piden todas
+            getMascotasUseCase(sesion.dueno.value?.id)
                 .onSuccess { lista ->
                     _uiState.update { it.copy(isLoading = false, mascotas = lista) }
                 }
