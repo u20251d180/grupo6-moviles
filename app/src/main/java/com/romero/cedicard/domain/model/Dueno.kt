@@ -3,6 +3,7 @@ package com.romero.cedicard.domain.model
 data class Dueno(
     val id: String,
     val nombre: String,
+    val dni: String,
     val telefono: String,
     val usuario: String,
     val debeCambiarClave: Boolean
@@ -10,6 +11,7 @@ data class Dueno(
 
 data class NuevoDueno(
     val nombre: String,
+    val dni: String,
     val telefono: String
 )
 

@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.romero.cedicard.presentation.screen.cambioclave.CambioClaveScreen
 import com.romero.cedicard.presentation.screen.carnet.CarnetScreen
 import com.romero.cedicard.presentation.screen.login.LoginScreen
 import com.romero.cedicard.presentation.screen.recepcion.RecepcionScreen
@@ -29,8 +30,22 @@ fun AppNavigation(
                 }
             )
         }
+        composable(RutasNav.CAMBIO_CLAVE) {
+            CambioClaveScreen(
+                onListo = {
+                    navController.navigate(RutasNav.CARNET) {
+                        popUpTo(RutasNav.CAMBIO_CLAVE) { inclusive = true }
+                    }
+                }
+            )
+        }
         composable(RutasNav.RECEPCION) { RecepcionScreen() }
         composable(RutasNav.VETERINARIO) { VeterinarioScreen() }
         composable(RutasNav.CARNET) { CarnetScreen() }
     }
+}
+
+@Composable
+fun CambioClaveScreen(onListo: () -> Unit) {
+    TODO("Not yet implemented")
 }

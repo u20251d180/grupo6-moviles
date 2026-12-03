@@ -167,7 +167,13 @@ fun LoginScreen(
                 Spacer(Modifier.height(16.dp))
 
                 Button(
-                    onClick = { viewModel.onIngresar { onIngresar(RutasNav.CARNET) } },
+                    onClick = {
+                        viewModel.onIngresar { dueno ->
+                            onIngresar(
+                                if (dueno.debeCambiarClave) RutasNav.CAMBIO_CLAVE else RutasNav.CARNET
+                            )
+                        }
+                    },
                     enabled = !state.isLoading,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier

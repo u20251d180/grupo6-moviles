@@ -17,6 +17,11 @@ class SesionManager @Inject constructor() {
         _dueno.value = dueno
     }
 
+    // Después de cambiar la clave temporal, ya no se vuelve a pedir
+    fun claveCambiada() {
+        _dueno.value = _dueno.value?.copy(debeCambiarClave = false)
+    }
+
     fun cerrar() {
         _dueno.value = null
     }

@@ -1,6 +1,7 @@
 package com.romero.cedicard.data.repository
 
 import com.romero.cedicard.data.remote.api.DuenoApiService
+import com.romero.cedicard.data.remote.dto.CambiarClaveRequestDto
 import com.romero.cedicard.data.remote.dto.LoginRequestDto
 import com.romero.cedicard.data.remote.dto.toRequestDto
 import com.romero.cedicard.data.remote.mensajeApi
@@ -15,6 +16,20 @@ import javax.inject.Inject
 class DuenoRepositoryImpl @Inject constructor(
     private val api: DuenoApiService
 ) : DuenoRepository {
+
+    override suspend fun buscarPorDni(dni: String): Result<Dueno?> =
+        try {
+            val response = api.getDuenos(dni.trim())
+            if (response.success) {
+                Result.success(response.data?.items.orEmpty().firstOrNull()?.toDomain())
+            } else {
+                Result.failure(Exception(response.message ?: "No se pudo buscar al dueño"))
+            }
+        } catch (e: HttpException) {
+            Result.failure(Exception(e.mensajeApi() ?: "Error ${e.code()} al buscar al dueño"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
 
     override suspend fun registrarDueno(nuevo: NuevoDueno): Result<DuenoRegistrado> =
         try {
@@ -46,6 +61,24 @@ class DuenoRepositoryImpl @Inject constructor(
             } else {
                 Result.failure(Exception(e.mensajeApi() ?: "Error ${e.code()} al iniciar sesión"))
             }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
+    override suspend fun cambiarClave(
+        idDueno: String,
+        claveActual: String,
+        claveNueva: String
+    ): Result<Unit> =
+        try {
+            val response = api.cambiarClave(idDueno, CambiarClaveRequestDto(claveActual, claveNueva))
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception(response.message ?: "No se pudo cambiar la clave"))
+            }
+        } catch (e: HttpException) {
+            Result.failure(Exception(e.mensajeApi() ?: "Error ${e.code()} al cambiar la clave"))
         } catch (e: Exception) {
             Result.failure(e)
         }
