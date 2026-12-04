@@ -58,11 +58,6 @@ private enum class TabCarnet(val titulo: String, val icono: ImageVector) {
     EVOLUCION("Evolución", Icons.AutoMirrored.Filled.ShowChart),
     CUIDADOS("Cuidados", Icons.Filled.ContentCut)
 }
-
-/**
- * Pantalla completa del carnet del dueño (diseño del prototipo).
- * Recibe la lista de mascotas que ya carga tu CarnetViewModel.
- */
 @Composable
 fun CarnetContenido(
     mascotas: List<Mascota>,
