@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romero.cedicard.presentation.common.InfoCard
-import com.romero.cedicard.presentation.screen.recepcion.PasoRecepcion
+
 @Composable
 fun RecepcionScreen(
     modifier: Modifier = Modifier,
@@ -340,7 +340,6 @@ private fun Campo(
     placeholder: String,
     error: String?,
     tipo: KeyboardType = KeyboardType.Text
-
 ) {
     Column {
         Etiqueta(etiqueta)

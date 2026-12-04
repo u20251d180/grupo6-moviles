@@ -2,6 +2,7 @@ package com.romero.cedicard.di
 
 import com.romero.cedicard.data.remote.api.DuenoApiService
 import com.romero.cedicard.data.remote.api.MascotaApiService
+import com.romero.cedicard.data.remote.api.RegistroApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,6 +44,10 @@ object NetworkModule {
     fun provideMascotaApiService(retrofit: Retrofit): MascotaApiService =
         retrofit.create(MascotaApiService::class.java)
 
+    @Provides
+    @Singleton
+    fun provideRegistroApiService(retrofit: Retrofit): RegistroApiService =
+        retrofit.create(RegistroApiService::class.java)
     @Provides
     @Singleton
     fun provideDuenoApiService(retrofit: Retrofit): DuenoApiService =

@@ -12,7 +12,6 @@ android {
     defaultConfig {
         applicationId = "com.romero.cedicard"
         minSdk = 26
-        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 
@@ -50,12 +49,11 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("com.google.zxing:core:3.5.4")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     // --- Librerías ---
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.hilt.android)
@@ -73,5 +71,3 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.ui.tooling)
 }
-
-
