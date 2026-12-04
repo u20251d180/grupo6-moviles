@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.romero.cedicard.domain.model.Mascota
 import com.romero.cedicard.domain.model.NuevoRegistro
 import com.romero.cedicard.domain.model.RegistrosMascota
+import com.romero.cedicard.domain.usecase.GetDuenosUseCase
 import com.romero.cedicard.domain.usecase.GetMascotasUseCase
 import com.romero.cedicard.domain.usecase.GetRegistrosUseCase
 import com.romero.cedicard.domain.usecase.RegistrarRegistroUseCase
@@ -20,7 +21,8 @@ import javax.inject.Inject
 class VeterinarioViewModel @Inject constructor(
     private val getMascotasUseCase: GetMascotasUseCase,
     private val getRegistrosUseCase: GetRegistrosUseCase,
-    private val registrarRegistroUseCase: RegistrarRegistroUseCase
+    private val registrarRegistroUseCase: RegistrarRegistroUseCase,
+    private val getDuenosUseCase: GetDuenosUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VeterinarioUiState())
@@ -28,6 +30,14 @@ class VeterinarioViewModel @Inject constructor(
 
     init {
         cargarMascotas()
+        cargarDuenos()
+    }
+
+    private fun cargarDuenos() {
+        viewModelScope.launch {
+            // Si falla, se sigue mostrando el id: no es un error grave
+            getDuenosUseCase().onSuccess { mapa -> _uiState.update { it.copy(nombresDueno = mapa) } }
+        }
     }
 
     // ---------------- Lista de pacientes ----------------

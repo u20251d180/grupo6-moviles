@@ -9,4 +9,5 @@ interface DuenoRepository {
     suspend fun registrarDueno(nuevo: NuevoDueno): Result<DuenoRegistrado>
     suspend fun login(usuario: String, clave: String): Result<Dueno>
     suspend fun cambiarClave(idDueno: String, claveActual: String, claveNueva: String): Result<Unit>
+    suspend fun getDuenos(): Result<List<Dueno>>
 }

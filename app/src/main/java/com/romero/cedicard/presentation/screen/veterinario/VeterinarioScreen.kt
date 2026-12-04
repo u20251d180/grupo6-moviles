@@ -11,8 +11,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Search
@@ -37,6 +37,12 @@ import com.romero.cedicard.presentation.screen.carnet.Rojo
 import com.romero.cedicard.presentation.screen.carnet.RojoSuave
 import com.romero.cedicard.presentation.screen.carnet.TextoGris
 
+/**
+ * Pantalla del veterinario con barra de abajo (como el prototipo):
+ *  Buscar    -> lista de pacientes
+ *  Historial -> historial clínico de la mascota elegida (+ formularios)
+ *  Carnet    -> carnet de la mascota (vista veterinaria, HU15)
+ */
 @Composable
 fun VeterinarioScreen(
     viewModel: VeterinarioViewModel = hiltViewModel()
@@ -73,7 +79,7 @@ fun VeterinarioScreen(
                                 Icon(
                                     when (p) {
                                         PestanaVet.BUSCAR -> Icons.Filled.Search
-                                        PestanaVet.HISTORIAL -> Icons.Filled.Assignment
+                                        PestanaVet.HISTORIAL -> Icons.AutoMirrored.Filled.Assignment
                                         PestanaVet.CARNET -> Icons.Filled.Badge
                                     }, null
                                 )
@@ -108,7 +114,7 @@ fun VeterinarioScreen(
                     onFiltro = viewModel::onFiltroChange,
                     onNuevo = viewModel::abrirFormulario
                 )
-                else -> CarnetVeterinario(mascota, state.registros)
+                else -> CarnetVeterinario(mascota, state.registros, state.nombreDueno(mascota.idDueno))
             }
         }
     }
@@ -177,7 +183,7 @@ private fun ListaPacientes(state: VeterinarioUiState, viewModel: VeterinarioView
             }
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.mascotasFiltradas, key = { it.id }) { m ->
-                    FilaPaciente(m) { viewModel.onMascotaClick(m) }
+                    FilaPaciente(m, state.nombreDueno(m.idDueno)) { viewModel.onMascotaClick(m) }
                 }
             }
         }
@@ -185,7 +191,7 @@ private fun ListaPacientes(state: VeterinarioUiState, viewModel: VeterinarioView
 }
 
 @Composable
-private fun FilaPaciente(m: Mascota, onClick: () -> Unit) {
+private fun FilaPaciente(m: Mascota, nombreDueno: String, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -201,6 +207,7 @@ private fun FilaPaciente(m: Mascota, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(m.nombre, fontWeight = FontWeight.SemiBold)
                 Text("${m.especie} · ${m.raza} · ${m.sexo}", color = TextoGris, fontSize = 12.sp)
+                Text("Dueño: $nombreDueno", color = Rojo, fontSize = 12.sp)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextoGris)
         }

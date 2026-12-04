@@ -1,14 +1,18 @@
 package com.romero.cedicard.presentation.screen.recepcion
 
 import androidx.compose.foundation.BorderStroke
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -29,12 +33,23 @@ import com.romero.cedicard.presentation.screen.carnet.Fondo
 import com.romero.cedicard.presentation.screen.carnet.Rojo
 import com.romero.cedicard.presentation.screen.carnet.RojoSuave
 import com.romero.cedicard.presentation.screen.carnet.TextoGris
+import com.romero.cedicard.presentation.screen.veterinario.CarnetVeterinario
 
+/**
+ * Inicio de la recepcionista: barra de abajo con
+ *  - Buscar (HU03): lista de pacientes con buscador
+ *  - Registrar (HU01/HU02): tu RecepcionScreen de siempre, sin cambios
+ *  - Carnet: carnet de la mascota que tocaste en Buscar
+ */
 @Composable
 fun RecepcionInicioScreen(
     buscarViewModel: BuscarMascotaViewModel = hiltViewModel()
 ) {
-    var pestana by rememberSaveable() { mutableStateOf(0) }   // 0 = Buscar, 1 = Registrar
+    var pestana by rememberSaveable { mutableStateOf(0) }   // 0 = Buscar, 1 = Registrar, 2 = Carnet
+    val state by buscarViewModel.uiState.collectAsStateWithLifecycle()
+
+    // Botón atrás del celular: vuelve a Buscar
+    BackHandler(enabled = pestana != 0) { pestana = 0 }
 
     Scaffold(
         containerColor = Fondo,
@@ -58,13 +73,32 @@ fun RecepcionInicioScreen(
                     label = { Text("Registrar") },
                     colors = coloresItem()
                 )
+                NavigationBarItem(
+                    selected = pestana == 2,
+                    onClick = { pestana = 2 },
+                    icon = { Icon(Icons.Filled.Badge, null) },
+                    label = { Text("Carnet") },
+                    colors = coloresItem()
+                )
             }
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (pestana) {
-                0 -> BuscarMascota(buscarViewModel, onRegistrar = { pestana = 1 })
-                else -> RecepcionScreen()
+                0 -> BuscarMascota(
+                    buscarViewModel,
+                    onRegistrar = { pestana = 1 },
+                    onMascota = { m ->
+                        buscarViewModel.onMascotaClick(m)
+                        pestana = 2
+                    }
+                )
+                1 -> RecepcionScreen()
+                else -> {
+                    val m = state.seleccionada
+                    if (m == null) SinMascotaRecepcion { pestana = 0 }
+                    else CarnetVeterinario(m, state.registros, state.nombreDueno(m.idDueno))
+                }
             }
         }
     }
@@ -78,7 +112,11 @@ private fun coloresItem() = NavigationBarItemDefaults.colors(
 )
 
 @Composable
-private fun BuscarMascota(viewModel: BuscarMascotaViewModel, onRegistrar: () -> Unit) {
+private fun BuscarMascota(
+    viewModel: BuscarMascotaViewModel,
+    onRegistrar: () -> Unit,
+    onMascota: (Mascota) -> Unit
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -137,19 +175,21 @@ private fun BuscarMascota(viewModel: BuscarMascotaViewModel, onRegistrar: () -> 
                 Text("No hay mascotas con ese nombre", color = TextoGris)
             }
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(state.mascotasFiltradas, key = { it.id }) { m -> FilaPacienteRecepcion(m) }
+                items(state.mascotasFiltradas, key = { it.id }) { m ->
+                    FilaPacienteRecepcion(m, state.nombreDueno(m.idDueno)) { onMascota(m) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun FilaPacienteRecepcion(m: Mascota) {
+private fun FilaPacienteRecepcion(m: Mascota, nombreDueno: String, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = BorderStroke(1.dp, Borde),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -160,8 +200,27 @@ private fun FilaPacienteRecepcion(m: Mascota) {
             Column(Modifier.weight(1f)) {
                 Text(m.nombre, fontWeight = FontWeight.SemiBold)
                 Text("${m.especie} · ${m.raza} · ${m.sexo}", color = TextoGris, fontSize = 12.sp)
-                Text("Dueño: ${m.idDueno}", color = Rojo, fontSize = 12.sp)
+                Text("Dueño: $nombreDueno", color = Rojo, fontSize = 12.sp)
             }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = TextoGris)
+        }
+    }
+}
+
+@Composable
+private fun SinMascotaRecepcion(onBuscar: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(Icons.Filled.Pets, null, tint = Rojo, modifier = Modifier.size(48.dp))
+        Spacer(Modifier.height(12.dp))
+        Text("Primero elige una mascota", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text("Búscala en la pestaña Buscar y tócala.", color = TextoGris)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onBuscar, colors = ButtonDefaults.buttonColors(containerColor = Rojo)) {
+            Text("Ir a Buscar")
         }
     }
 }

@@ -82,4 +82,18 @@ class DuenoRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+
+    override suspend fun getDuenos(): Result<List<Dueno>> =
+        try {
+            val response = api.getDuenos()   // sin dni = todos los dueños
+            if (response.success) {
+                Result.success(response.data?.items.orEmpty().map { it.toDomain() })
+            } else {
+                Result.failure(Exception(response.message ?: "No se pudo cargar los dueños"))
+            }
+        } catch (e: HttpException) {
+            Result.failure(Exception(e.mensajeApi() ?: "Error ${e.code()} al cargar los dueños"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
 }

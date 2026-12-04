@@ -20,8 +20,12 @@ import com.romero.cedicard.presentation.screen.carnet.Indicadores
 import com.romero.cedicard.presentation.screen.carnet.ProximasFechas
 import com.romero.cedicard.presentation.screen.carnet.TarjetaCarnet
 
+/**
+ * Carnet de la mascota en vista veterinaria (HU15).
+ * Reutiliza las mismas piezas del carnet del dueño.
+ */
 @Composable
-fun CarnetVeterinario(mascota: Mascota, registros: RegistrosMascota) {
+fun CarnetVeterinario(mascota: Mascota, registros: RegistrosMascota, nombreDueno: String) {
     var mostrarQr by remember { mutableStateOf(false) }
 
     Column(
@@ -31,8 +35,7 @@ fun CarnetVeterinario(mascota: Mascota, registros: RegistrosMascota) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Solo tenemos el id del dueño en la mascota
-        TarjetaCarnet(mascota, mascota.idDueno, onQr = { mostrarQr = true })
+        TarjetaCarnet(mascota, nombreDueno, onQr = { mostrarQr = true })
         Indicadores(mascota)
         ProximasFechas(mascota, registros.sanitarios)
     }

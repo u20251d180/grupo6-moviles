@@ -43,8 +43,12 @@ data class VeterinarioUiState(
     val formulario: TipoRegistro? = null,
     val guardando: Boolean = false,
     // Mensaje corto para mostrar en un Toast
-    val mensaje: String? = null
+    val mensaje: String? = null,
+    // idDueno -> nombre (de GET /duenos)
+    val nombresDueno: Map<String, String> = emptyMap()
 ) {
+    fun nombreDueno(idDueno: String): String = nombresDueno[idDueno] ?: idDueno
+
     val mascotasFiltradas: List<Mascota>
         get() = if (busqueda.isBlank()) mascotas
         else mascotas.filter { it.nombre.contains(busqueda.trim(), ignoreCase = true) }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.romero.cedicard.domain.model.Mascota
 import com.romero.cedicard.domain.model.RegistrosMascota
+import com.romero.cedicard.domain.usecase.GetDuenosUseCase
 import com.romero.cedicard.domain.usecase.GetMascotasUseCase
 import com.romero.cedicard.domain.usecase.GetRegistrosUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,8 +22,12 @@ data class BuscarMascotaUiState(
     val error: String? = null,
     // Mascota tocada en la lista (se ve en la pestaña Carnet)
     val seleccionada: Mascota? = null,
-    val registros: RegistrosMascota = RegistrosMascota()
+    val registros: RegistrosMascota = RegistrosMascota(),
+    // idDueno -> nombre (de GET /duenos)
+    val nombresDueno: Map<String, String> = emptyMap()
 ) {
+    fun nombreDueno(idDueno: String): String = nombresDueno[idDueno] ?: idDueno
+
     val mascotasFiltradas: List<Mascota>
         get() = if (busqueda.isBlank()) mascotas
         else mascotas.filter { it.nombre.contains(busqueda.trim(), ignoreCase = true) }
@@ -32,7 +37,8 @@ data class BuscarMascotaUiState(
 @HiltViewModel
 class BuscarMascotaViewModel @Inject constructor(
     private val getMascotasUseCase: GetMascotasUseCase,
-    private val getRegistrosUseCase: GetRegistrosUseCase
+    private val getRegistrosUseCase: GetRegistrosUseCase,
+    private val getDuenosUseCase: GetDuenosUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BuscarMascotaUiState())
@@ -40,6 +46,14 @@ class BuscarMascotaViewModel @Inject constructor(
 
     init {
         cargarMascotas()
+        cargarDuenos()
+    }
+
+    private fun cargarDuenos() {
+        viewModelScope.launch {
+            // Si falla, se sigue mostrando el id: no es un error grave
+            getDuenosUseCase().onSuccess { mapa -> _uiState.update { it.copy(nombresDueno = mapa) } }
+        }
     }
 
     fun cargarMascotas() {
